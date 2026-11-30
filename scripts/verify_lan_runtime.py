@@ -58,9 +58,9 @@ def main():
         target = LAN / "backend/app" / source.relative_to(ROOT / "API_Ingear/app")
         if not target.is_file() or source.read_bytes() != target.read_bytes(): mismatches.append(str(source.relative_to(ROOT)))
     checks["backend_matches_source"] = not mismatches
-    for source in (ROOT / "Front_Ingear/dist").rglob("*"):
+    for source in (ROOT / "Front_Ingear/dist-lan").rglob("*"):
         if source.is_file():
-            target = LAN / "frontend" / source.relative_to(ROOT / "Front_Ingear/dist")
+            target = LAN / "frontend" / source.relative_to(ROOT / "Front_Ingear/dist-lan")
             if not target.is_file() or source.read_bytes() != target.read_bytes(): mismatches.append(str(source.relative_to(ROOT)))
     checks["frontend_matches_build"] = not mismatches
     objects, total = 0, 0

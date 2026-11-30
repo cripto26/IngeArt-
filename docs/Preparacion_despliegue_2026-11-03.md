@@ -1,5 +1,11 @@
 # Preparación de IngeArt para Google Cloud y Caddy
 
+> Actualización del 4 de noviembre de 2026: los recordatorios se revisan según
+> el uso autenticado del aplicativo. Cloud Scheduler y el Job de recordatorios
+> dejaron de ser requisitos. La configuración y la migración aditiva están en
+> [la guía vigente](../API_Ingear/docs/reminders_on_usage.md). La instalación LAN
+> empaquetada el día 3 no recibe automáticamente este cambio del repositorio.
+
 Actualización: 3 de noviembre de 2026. El usuario aplazó expresamente el
 proyecto, dominio y configuración real de Google Cloud. Esta entrega prepara
 el código y una instalación LAN. No publica recursos cloud ni sustituye
@@ -152,7 +158,7 @@ primer corte. [PITR de Cloud SQL](https://docs.cloud.google.com/sql/docs/postgre
 
 1. Definir proyecto, facturación, región, dominio y presupuesto. Crear bucket
    privado, Cloud SQL 18 y Artifact Registry. Habilitar Secret Manager e IAM
-   mínimo para cuentas separadas de web, migración, recordatorios y mantenimiento.
+   mínimo para cuentas separadas de web, migración y mantenimiento.
 2. Crear claves Turnstile para el dominio. Completar runtime y bindings con
    versiones numéricas de secretos, sin copiar el .env LAN. Pasar preflight.
 3. Ejecutar CI Linux y escaneo; construir y conservar digest y versión de
@@ -168,8 +174,11 @@ primer corte. [PITR de Cloud SQL](https://docs.cloud.google.com/sql/docs/postgre
 6. Ensayar login, permisos, cookie, PDF, firma, fotos, sesión offline y cambios
    de cuenta desde el dominio Firebase. Validar proxy y medir catálogo, latencia
    y memoria con el volumen actual y un dispositivo móvil de oficina.
-7. Crear Jobs y Scheduler; comprobar última ejecución exitosa y fallo inducido
-   de recordatorios. Configurar alertas con canal real y probar recepción.
+7. Aplicar la migración `0006_reminder_activity` y sus permisos antes de iniciar
+   la API; comprobar recordatorios mediante actividad autenticada, recuperación
+   ante fallo y ausencia de duplicados. No crear Scheduler para recordatorios.
+   Preparar el mantenimiento por separado cuando se defina su operación.
+   Configurar alertas con canal real y probar recepción.
 8. Habilitar tráfico después de revisar evidencias y procedimiento de reversión.
    Revertir API/Hosting no revierte datos. Una recuperación de base requiere
    evitar nuevas escrituras durante el cambio de conexión.
@@ -179,8 +188,10 @@ Alertas iniciales: 5xx sostenidos, latencia p95, memoria >85%, conexiones de bas
 fallido o sin ejecución exitosa reciente. Los filtros deben limitarse al
 servicio/instancia real. Asignar un responsable que pueda reducir tráfico,
 consultar logs por request_id, revisar conexiones y escalar el incidente;
-documentar canal y tiempo de atención. La preparación F16 ya contiene las
-alertas específicas de recordatorios. No se declara que exista un canal o que
+documentar canal y tiempo de atención. Para recordatorios revisar los eventos
+`reminder_activity_failed` y el último éxito en su tabla de control; un periodo
+sin uso no equivale a un fallo. Las alertas F16 del Job pertenecen al diseño
+anterior. No se declara que exista un canal o que
 la recepción esté probada mientras el proyecto permanezca aplazado.
 
 ## Entrega LAN
