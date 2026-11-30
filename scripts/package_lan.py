@@ -19,6 +19,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 API = ROOT / "API_Ingear"
 FRONT = ROOT / "Front_Ingear"
+LAN_BUILD = FRONT / "dist-lan"
 sys.path.insert(0, str(API))
 
 
@@ -47,10 +48,10 @@ def main():
         parser.error("El destino debe ser la carpeta LAN autorizada.")
     if target.exists() and any(target.iterdir()):
         parser.error("El destino no esta vacio; se conserva su contenido.")
-    build = json.loads((FRONT / "dist/build-configuration.json").read_text(encoding="utf-8"))
+    build = json.loads((LAN_BUILD / "build-configuration.json").read_text(encoding="utf-8"))
     if build["deploymentTarget"] != "lan" or not build["bypass"]:
         parser.error("Compila primero el frontend LAN real con bypass privado explicito.")
-    if any((FRONT / "dist").rglob("*.pdf")):
+    if any(LAN_BUILD.rglob("*.pdf")):
         parser.error("El frontend contiene documentos PDF; reconstruir con la politica de recursos publicos.")
     for repository in (API, FRONT):
         if subprocess.check_output(["git", "status", "--porcelain"], cwd=repository, text=True).strip():
@@ -76,7 +77,7 @@ def main():
     for name in ("verify_environment.py", "bootstrap_backend.ps1", "check_migration_inputs.py"):
         copy_file(API / "scripts" / name, target / "backend/scripts" / name)
     copy_tree(API / ".tools/python-3.14.8/tools", target / "backend/.tools/python-3.14.8/tools")
-    copy_tree(FRONT / "dist", target / "frontend")
+    copy_tree(LAN_BUILD, target / "frontend")
     copy_file(args.caddy, target / "bin/caddy.exe")
     operational = ("contratos", "cuentas_cobro", "facturas", "polizas", "logistica-ordenes-pedido-documentos",
                    "proyecto_remisiones", "product_images")

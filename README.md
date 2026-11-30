@@ -97,7 +97,7 @@ Servicios relevantes:
 - `notificacion_service.py`: notificaciones internas.
 - `turnstile_service.py` y `login_protection_service.py`: proteccion de login.
 - `auth_session_service.py`: refresh sessions.
-- `app/jobs/reminders.py` y `reminder_worker.py`: recordatorios en un proceso separado con bloqueo PostgreSQL, reintentos y logs; no se programan desde la API.
+- `reminder_activity_service.py` y `app/jobs/reminders.py`: revisión de recordatorios desde sesión y notificaciones autenticadas; PostgreSQL conserva el último éxito y evita ejecuciones simultáneas. `reminder_worker.py` queda como herramienta manual opcional.
 
 Variables de entorno backend:
 
@@ -122,10 +122,13 @@ powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap_backend.ps1
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Para mantener los recordatorios durante las pruebas locales/LAN, abrir otra
-terminal en `API_Ingear` y ejecutar `run-reminders.bat`. La API ya no inicia ese
-trabajo. Para Google Cloud, consultar `API_Ingear/docs/reminders_f16.md` y preparar
-el Job, Cloud Scheduler y sus alertas antes de habilitar el aplicativo.
+Los recordatorios se revisan mediante el uso autenticado del aplicativo, al
+vencer seis horas desde la revisión exitosa anterior o cambiar el día en
+Colombia. Si nadie lo utiliza, se revisan al retomar la actividad. No requieren
+Cloud Scheduler ni un Job separado. Antes de ejecutar esta versión, aplicar la
+migración aditiva `0006_reminder_activity` y los permisos de su tabla de control;
+consultar [la guía vigente](API_Ingear/docs/reminders_on_usage.md). El arranque
+de la API verifica el esquema y no ejecuta migraciones.
 
 El bootstrap crea `.venv` con CPython 3.14.8 y dependencias verificadas por hash. Si ya existe, usar `-Recreate` para archivarlo y reconstruirlo; no copiar entornos de otros equipos. Las dependencias directas se declaran en `requirements*.in`, y los locks `requirements*.txt` fijan tambien las transitivas. Las pruebas completas requieren PostgreSQL 18 desechable separado y se ejecutan con `scripts/quality_backend.py --disposable-database`; consultar el README del backend y `docs/reproducibility_f15.md`. El control productivo completo esta en `API_Ingear/scripts/preflight_production_f13.py`.
 
@@ -200,7 +203,7 @@ Variables de entorno frontend:
 - `VITE_TURNSTILE_DEV_BYPASS`: solo para pruebas LAN coordinadas con el backend.
 - `VITE_ENABLE_PWA_DEV`
 
-Vite tiene proxy de `/api` hacia `http://127.0.0.1:8000`. `Caddyfile` sirve `dist` con HTTPS local y proxy `/api/*` a la API.
+Vite tiene proxy de `/api` hacia `http://127.0.0.1:8000`. El `Caddyfile` de trabajo sirve `dist-lan` con HTTPS local y proxy `/api/*` a la API. `npm run build:lan` genera esa carpeta con omision de CAPTCHA para la red privada; Firebase utiliza `dist` con Turnstile activo.
 
 Comandos habituales frontend:
 
