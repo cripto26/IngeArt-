@@ -167,6 +167,7 @@ Rutas/modulos:
 Permisos:
 
 - Los roles se infieren desde `area` y `cargo`: `COMERCIAL`, `ADMINISTRACION`, `LOGISTICA`, `INGENIERIA`, `GERENCIA`, `OTRO`.
+- El cargo exacto `SISTEMAS` hereda los permisos de `GERENCIA` y conserva el área registrada en su ficha.
 - Los permisos finos viven en `permisos_vistas`.
 - Hay logica paralela en backend (`app/core/view_permissions.py`) y frontend (`src/features/cotizador/rules.ts`). Si cambias permisos, actualiza ambos.
 - Marcador importante: `comercial.views.v2`.
