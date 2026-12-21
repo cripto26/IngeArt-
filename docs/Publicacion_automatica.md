@@ -32,6 +32,12 @@ Caddy continúa sirviendo `D:\IngeArt\Front_Ingear\dist-lan` y envía las solici
 
 ## Guardar y publicar los cambios
 
+En el equipo de desarrollo, abre una terminal nueva con el perfil **IngeArt - produccion** en `API_Ingear` o `Front_Ingear`. Tras guardar los cambios en commits, ejecuta `git push`. El comando toma los commits de `codex/minimal-runtime-20261124` (API) y `codex/cloud-lan-ready-20261103` (frontend), sube los que cambiaron y los registra juntos en `produccion`. `Publicar-IngeArt -VistaPrevia` muestra las revisiones previstas usando la última referencia local de producción. Para subir únicamente la rama en la que estás trabajando, usa `git push origin HEAD`.
+
+Cuando la API incluye cambios de migración, ejecuta primero `ingear-migrate` con la imagen correspondiente y verifica que termine correctamente. Luego ejecuta `Publicar-IngeArt -MigracionAplicada` desde ese perfil para publicar esa versión.
+
+### Publicación desde otra terminal
+
 1. Guarda un commit en `API_Ingear` y otro en `Front_Ingear` cuando cambien ambos. En VS Code, selecciona los archivos de código que quieras publicar. Deja fuera `.env`, `.firebase/` y los archivos generados.
 2. Haz push de los repositorios de código que modificaste. Desde el directorio principal, en PowerShell:
 
